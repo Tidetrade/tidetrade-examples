@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tidetrade": {
+      "type": "http",
+      "url": "https://tidetrade.app/mcp"
+    }
+  }
+}

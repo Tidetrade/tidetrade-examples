@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tide dashboard</title>
+<meta name="description" content="A static page over the free TideTrade snapshot: the candle, the breadth counts and a filterable table of 140 crypto assets under one trend rule.">
+<style>
+  :root { --bg: #f7f8fa; --card: #ffffff; --fg: #15202b; --muted: #5b6b7c; --faint: #8a98a8; --line: #e3e7ec; --in: #0f8a5f; --slack: #b7791f; --out: #c0392b; --accent: #1f5fbf; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0e1319; --card: #161d26; --fg: #e8edf2; --muted: #a3b0bf; --faint: #6f7d8c; --line: #26303c; --in: #3ccf8e; --slack: #e0a83a; --out: #ff6b5b; --accent: #7fb0ff; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .tile .k { color: var(--faint); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+  .tile .v { font-size: 1.5rem; font-variant-numeric: tabular-nums; margin-top: 2px; white-space: nowrap; }
+  .tile .v.date { font-size: 1.15rem; padding-top: 6px; }
+  .tile.in .v { color: var(--in); } .tile.slack .v { color: var(--slack); } .tile.out .v { color: var(--out); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+  select, input { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; }
+  input { min-width: 180px; }
+  .count { color: var(--muted); font-size: .85rem; margin-left: auto; }
+  .wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; text-align: left; white-space: nowrap; border-top: 1px solid var(--line); }
+  th { color: var(--faint); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; border-top: 0; cursor: pointer; user-select: none; }
+  td.num, th.num { text-align: right; }
+  .IN { color: var(--in); } .SLACK { color: var(--slack); } .OUT { color: var(--out); } .warm { color: var(--faint); }
+  a { color: var(--accent); }
+  footer { color: var(--muted); font-size: .85rem; margin: 16px 0 8px; }
+  .err { color: var(--out); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tide dashboard</h1>
+  <p class="sub">Every crypto asset's state under one published rule, Supertrend(10, 3) on completed daily candles, from the free <a href="https://tidetrade.app/docs/api" rel="noopener">TideTrade snapshot</a>. <span id="asof"></span></p>
+
+  <section class="tiles" aria-label="Breadth">
+    <div class="tile"><div class="k">Daily candle</div><div class="v date" id="candle">…</div></div>
+    <div class="tile in"><div class="k">Tide in</div><div class="v" id="n-in">…</div></div>
+    <div class="tile slack"><div class="k">Slack water</div><div class="v" id="n-slack">…</div></div>
+    <div class="tile out"><div class="k">Tide out</div><div class="v" id="n-out">…</div></div>
+    <div class="tile"><div class="k">Core 30 in</div><div class="v" id="core-in">…</div></div>
+  </section>
+
+  <div class="controls">
+    <select id="band" aria-label="State"><option value="">All states</option><option value="IN">Tide in ▲</option><option value="SLACK">Slack water —</option><option value="OUT">Tide out ▼</option></select>
+    <select id="tier" aria-label="Tier"><option value="">All tiers</option><option value="core">Core 30</option><option value="extended">Extended</option></select>
+    <input id="q" type="search" placeholder="Search symbol or name" aria-label="Search">
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="wrap">
+    <table>
+      <thead><tr>
+        <th data-k="symbol">Symbol</th><th data-k="name">Name</th><th data-k="tier">Tier</th><th data-k="band">State</th><th data-k="dir">Direction</th>
+        <th class="num" data-k="distanceAtr">Room (ATR)</th><th class="num" data-k="distancePct">Room (%)</th><th data-k="flippedOn">Flipped on</th>
+      </tr></thead>
+      <tbody id="rows"><tr><td colspan="8">Loading the snapshot…</td></tr></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <p>Source: <a href="https://tidetrade.app" rel="noopener">TideTrade</a>, Rule <span id="rule"></span>. The snapshot is free, cached a minute, and refreshes once a day after the 00:05 UTC run. Room is the distance from the asset's line in ATR and in percent; a state is the mechanical reading of one rule on one completed candle, never a forecast. <span id="fresh"></span></p>
+    <p><strong>Decision support, not financial advice.</strong> <a href="https://tidetrade.app/disclaimer" rel="noopener">Disclaimer</a>.</p>
+  </footer>
+</main>
+
+<script>
+(async () => {
+  const SITE = 'https://tidetrade.app';
+  const GLYPH = { IN: '▲ tide in', SLACK: '— slack water', OUT: '▼ tide out' };
+  const $ = (id) => document.getElementById(id);
+  let rows = [], sortKey = 'band', sortDir = 1;
+  const ORDER = { IN: 0, SLACK: 1, OUT: 2 };
+
+  function render() {
+    const band = $('band').value, tier = $('tier').value, q = $('q').value.trim().toLowerCase();
+    let list = rows.filter((a) => (!band || a.band === band) && (!tier || a.tier === tier) && (!q || a.symbol.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)));
+    list.sort((x, y) => {
+      let a = x[sortKey], b = y[sortKey];
+      if (sortKey === 'band') { a = ORDER[a] ?? 3; b = ORDER[b] ?? 3; }
+      if (a == null) return 1; if (b == null) return -1;
+      return (typeof a === 'number' ? a - b : String(a).localeCompare(String(b))) * sortDir || x.symbol.localeCompare(y.symbol);
+    });
+    $('count').textContent = `${list.length} of ${rows.length} assets`;
+    $('rows').innerHTML = list.map((a) => `<tr>
+      <td><a href="${SITE}/asset/${encodeURIComponent(a.id)}" rel="noopener">${esc(a.symbol)}</a></td><td>${esc(a.name)}</td><td>${esc(a.tier ?? '')}</td>
+      <td class="${a.band ?? 'warm'}">${a.band ? GLYPH[a.band] : 'warming up'}</td><td>${a.dir ? a.dir.toLowerCase() : ''}</td>
+      <td class="num">${a.distanceAtr == null ? '' : a.distanceAtr.toFixed(2)}</td><td class="num">${a.distancePct == null ? '' : a.distancePct.toFixed(1)}</td><td>${esc(a.flippedOn ?? '')}</td>
+    </tr>`).join('') || '<tr><td colspan="8">Nothing matches.</td></tr>';
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  try {
+    // The JSON snapshot carries every class with a class field (the CSV takes ?class=); the alpha indices and commodities are filtered out below.
+    const res = await fetch(`${SITE}/api/v1/snapshot`, { headers: { accept: 'application/json' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const s = await res.json();
+    rows = s.assets.filter((a) => a.class === 'crypto');
+    $('candle').textContent = s.candle ?? 'n/a';
+    $('n-in').textContent = s.breadth.in; $('n-slack').textContent = s.breadth.slack; $('n-out').textContent = s.breadth.out;
+    $('core-in').textContent = s.core ? `${s.core.in} of ${s.core.total}` : 'n/a';
+    $('rule').textContent = `${s.rule.id} ${s.rule.version}`;
+    $('asof').textContent = `Read ${new Date(s.asOf).toISOString().replace('T', ' ').slice(0, 16)} UTC.`;
+    if (s.fresh && s.fresh.stale) $('fresh').innerHTML = '<span class="err">The run behind these rows is stale; treat them as old.</span>';
+    render();
+  } catch (e) {
+    $('rows').innerHTML = `<tr><td colspan="8" class="err">Could not load the snapshot (${esc(e.message)}). The API allows 60 requests a minute per address.</td></tr>`;
+  }
+  for (const id of ['band', 'tier']) $(id).addEventListener('change', render);
+  $('q').addEventListener('input', render);
+  for (const th of document.querySelectorAll('th[data-k]')) th.addEventListener('click', () => { const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : 1; sortKey = k; render(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+venv/
+bot/state/
+bot/config.json
+*.log
+.DS_Store

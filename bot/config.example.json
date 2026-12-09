@@ -1,0 +1,10 @@
+{
+  "symbols": ["BTC", "ETH", "SOL", "LINK", "AVAX", "DOT", "ADA", "LTC", "XRP", "DOGE"],
+  "allocation": 1000,
+  "quote": "USD",
+  "max_positions": 10,
+  "max_position_share": 0.25,
+  "exchange": "kraken",
+  "state_file": "state/portfolio.json",
+  "log_file": "state/decisions.jsonl"
+}

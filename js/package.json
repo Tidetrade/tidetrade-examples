@@ -1,0 +1,16 @@
+{
+  "name": "tidetrade-examples-js",
+  "private": true,
+  "type": "module",
+  "description": "Node examples for the TideTrade API: the signed snapshot, and paying per call over x402.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "snapshot": "node snapshot.mjs btc eth sol",
+    "flips": "node flips-x402.mjs"
+  },
+  "dependencies": {
+    "@x402/evm": "^2",
+    "@x402/fetch": "^2",
+    "viem": "^2"
+  }
+}
