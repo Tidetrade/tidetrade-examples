@@ -30,6 +30,12 @@ routine before you install it, as you would any code that runs in your bot.
 The routine uses `aiohttp`, `cryptography` and `pydantic`, which Condor already
 installs.
 
+**Tested** on 17 December 2026 against Condor `main` at
+[`2d8f563`](https://github.com/hummingbot/condor/commit/2d8f563) (26 November 2026):
+Condor's own routine discovery loads it as a shared routine, its `ReportBuilder`
+saves the report, and `SkillStore` lists the skill for the Directional Trader agent.
+Condor changes often; if a later version breaks it, an issue here is welcome.
+
 ## The routine: `tidetrade`
 
 One routine with a `mode` field, in the Market Data category:
