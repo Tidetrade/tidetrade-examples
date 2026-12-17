@@ -14,6 +14,8 @@ TideTrade reports the mechanical state of one published trend rule, Supertrend(1
 | [`js/`](js/) | `snapshot.mjs` prints your holdings' states and verifies the signed attestation on the answer. `flips-x402.mjs` pays per call for the change feed in USDC over x402. | Node 20+ |
 | [`python/`](python/) | `snapshot_report.py` reads the CSV with pandas: band counts, the assets furthest below their line, recent flips. `verify_attestation.py` checks the signature on any saved answer. | Python 3.10+, `pip install -r python/requirements.txt` |
 | [`bot/`](bot/) | **TideBot**, the Tide Rules as a once-a-day bot. Paper mode by default; live mode only with `LIVE=1` and your own exchange keys in the environment. | Python 3.10+, `ccxt` for live mode only |
+| [`condor/`](condor/) | A routine and a skill for [Condor](https://github.com/hummingbot/condor), Hummingbot's agent harness: the signed state of your pairs, the market's breadth, the venue check and the claim check, read-only, refusing on a failed signature or a stale run. | A Condor install |
+| [`skills/tidetrade/`](skills/tidetrade/) | An agent skill: four commands (`states`, `regime`, `verify`, `venues`) that check the signature before printing, and the Tide Rules as the policy. `npx skills add Tidetrade/tidetrade-examples --skill tidetrade` | Python 3.10+, `pip install cryptography` |
 | [`AGENTS.md`](AGENTS.md), [`.mcp.json`](.mcp.json) | The block that teaches a coding agent to call the TideTrade MCP tools instead of guessing, and the project-level MCP config Claude Code picks up on its own. | A coding agent |
 
 ## Before you build: three rules of use
